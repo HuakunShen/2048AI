@@ -6,7 +6,7 @@
  * Works on any board shape via an {@link Engine}; adaptive depth uses the empty
  * **ratio** so large boards search shallow when open and deeper in the endgame.
  */
-import { DIRS, type Board, type Dir, Engine } from '../engine/board';
+import { DIRS, type Board, type Dir, Engine } from './engine';
 
 /** Spawned tile as exponent + probability: 2 (exp 1) w.p. .9, 4 (exp 2) w.p. .1. */
 const SPAWN_TILES: readonly [number, number][] = [
@@ -58,8 +58,8 @@ export class Expectimax {
 		const a = cells.slice();
 		for (let i = 0; i < k; i++) {
 			const j = i + Math.floor(this.rand() * (a.length - i));
-			const t = a[i];
-			a[i] = a[j];
+			const t = a[i]!;
+			a[i] = a[j]!;
 			a[j] = t;
 		}
 		return a.slice(0, k);
@@ -67,7 +67,7 @@ export class Expectimax {
 
 	private keyOf(board: Board, depth: number): string {
 		let s = '';
-		for (let i = 0; i < board.length; i++) s += String.fromCharCode(board[i] + 1);
+		for (let i = 0; i < board.length; i++) s += String.fromCharCode((board[i] ?? 0) + 1);
 		return s + ':' + depth;
 	}
 

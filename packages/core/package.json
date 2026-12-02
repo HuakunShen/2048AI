@@ -1,0 +1,31 @@
+{
+  "name": "@2048/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./engine": "./src/engine.ts",
+    "./patterns": "./src/patterns.ts",
+    "./universal": "./src/universal.ts",
+    "./expectimax": "./src/expectimax.ts",
+    "./model": "./src/model.ts",
+    "./sprites": "./src/sprites.ts",
+    "./storage": "./src/storage.ts",
+    "./controller": "./src/controller.ts",
+    "./worker": "./src/worker.ts",
+    "./ai.worker": "./src/ai.worker.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "kkrpc": "^2.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.8"
+  }
+}

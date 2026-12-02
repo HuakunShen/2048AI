@@ -1,15 +1,9 @@
-/**
- * Main-thread handle to the AI worker. `createAi()` spins up the worker and
- * returns its typed API (via kkrpc `wrap`), so the UI can `await ai.init(...)`
- * and `await ai.bestMove(...)` as if they were local async functions.
- */
 import { wrap } from 'kkrpc';
 import { workerTransport } from 'kkrpc/worker';
+import type { AiAPI, DepthCfg } from '@2048/core';
 import AiWorker from './ai.worker?worker';
-import type { AiAPI } from './ai.worker';
 
-export type { AiAPI };
-export type { DepthCfg } from './expectimax';
+export type { AiAPI, DepthCfg };
 
 export function createAi(): AiAPI {
 	const worker = new AiWorker();

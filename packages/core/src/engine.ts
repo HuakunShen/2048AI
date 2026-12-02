@@ -99,26 +99,29 @@ export class Engine {
 			let m = 0;
 			const seq = new Array<number>(n);
 			for (let j = 0; j < n; j++) {
-				const v = board[line[j]];
+				const cell = line[j]!;
+				const v = board[cell]!;
 				if (v !== 0) seq[m++] = v;
 			}
 			// merge equal neighbours once, writing straight into `after`.
 			let k = 0;
 			let i = 0;
 			while (i < m) {
-				if (i + 1 < m && seq[i] === seq[i + 1]) {
-					const mv = seq[i] + 1;
+				const cur = seq[i]!;
+				if (i + 1 < m && cur === seq[i + 1]) {
+					const mv = cur + 1;
 					reward += 1 << mv;
-					after[line[k++]] = mv;
+					after[line[k++]!] = mv;
 					i += 2;
 				} else {
-					after[line[k++]] = seq[i];
+					after[line[k++]!] = cur;
 					i += 1;
 				}
 			}
 			// did this line change?
 			for (let j = 0; j < n; j++) {
-				if (after[line[j]] !== board[line[j]]) {
+				const cell = line[j]!;
+				if (after[cell] !== board[cell]) {
 					changed = true;
 					break;
 				}
@@ -136,26 +139,39 @@ export class Engine {
 		for (const line of this.lines[dir]) {
 			const n = line.length;
 			const tiles: { pos: number; exp: number }[] = [];
-			for (let j = 0; j < n; j++) if (board[line[j]] !== 0) tiles.push({ pos: j, exp: board[line[j]] });
+			for (let j = 0; j < n; j++) {
+				const exp = board[line[j]!]!;
+				if (exp !== 0) tiles.push({ pos: j, exp });
+			}
 			let k = 0;
 			let t = 0;
 			while (t < tiles.length) {
-				if (t + 1 < tiles.length && tiles[t].exp === tiles[t + 1].exp) {
-					const mv = tiles[t].exp + 1;
+				const cur = tiles[t]!;
+				const next = tiles[t + 1];
+				if (next && cur.exp === next.exp) {
+					const mv = cur.exp + 1;
 					reward += 1 << mv;
-					after[line[k]] = mv;
-					slides.push({ from: line[tiles[t].pos], to: line[k], exp: tiles[t].exp, merged: true });
-					slides.push({ from: line[tiles[t + 1].pos], to: line[k], exp: tiles[t + 1].exp, merged: true });
+					const to = line[k]!;
+					after[to] = mv;
+					slides.push({ from: line[cur.pos]!, to, exp: cur.exp, merged: true });
+					slides.push({ from: line[next.pos]!, to, exp: next.exp, merged: true });
 					k++;
 					t += 2;
 				} else {
-					after[line[k]] = tiles[t].exp;
-					slides.push({ from: line[tiles[t].pos], to: line[k], exp: tiles[t].exp, merged: false });
+					const to = line[k]!;
+					after[to] = cur.exp;
+					slides.push({ from: line[cur.pos]!, to, exp: cur.exp, merged: false });
 					k++;
 					t += 1;
 				}
 			}
-			for (let j = 0; j < n; j++) if (after[line[j]] !== board[line[j]]) { changed = true; break; }
+			for (let j = 0; j < n; j++) {
+				const cell = line[j]!;
+				if (after[cell] !== board[cell]) {
+					changed = true;
+					break;
+				}
+			}
 		}
 		return { after, reward, changed, slides };
 	}
@@ -212,13 +228,16 @@ export class Engine {
 	}
 
 	hasWon(board: Board, goalExp = 11): boolean {
-		for (let i = 0; i < this.nCells; i++) if (board[i] >= goalExp) return true;
+		for (let i = 0; i < this.nCells; i++) if ((board[i] ?? 0) >= goalExp) return true;
 		return false;
 	}
 
 	maxExp(board: Board): number {
 		let m = 0;
-		for (let i = 0; i < this.nCells; i++) if (board[i] > m) m = board[i];
+		for (let i = 0; i < this.nCells; i++) {
+			const v = board[i] ?? 0;
+			if (v > m) m = v;
+		}
 		return m;
 	}
 
@@ -236,12 +255,12 @@ export const tileToExp = (v: number): number => (v === 0 ? 0 : Math.round(Math.l
 
 export function tilesToBoard(tiles: ArrayLike<number>): Board {
 	const b = new Uint8Array(tiles.length) as Board;
-	for (let i = 0; i < tiles.length; i++) b[i] = tileToExp(tiles[i]);
+	for (let i = 0; i < tiles.length; i++) b[i] = tileToExp(tiles[i] ?? 0);
 	return b;
 }
 
 export function boardToTiles(board: ArrayLike<number>): number[] {
 	const out = new Array<number>(board.length);
-	for (let i = 0; i < board.length; i++) out[i] = expToTile(board[i]);
+	for (let i = 0; i < board.length; i++) out[i] = expToTile(board[i] ?? 0);
 	return out;
 }

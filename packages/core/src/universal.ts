@@ -23,7 +23,7 @@ export class UniversalValue {
 		if (patterns.length !== luts.length) throw new Error('patterns/luts length mismatch');
 		this.patterns = patterns;
 		this.luts = luts;
-		this.alphabet = patterns[0].alphabet;
+		this.alphabet = patterns[0]!.alphabet;
 		this.maxExp = this.alphabet - 1;
 	}
 
@@ -43,9 +43,9 @@ export class UniversalValue {
 		const maxExp = this.maxExp;
 		let total = 0;
 		for (let k = 0; k < compiled.length; k++) {
-			const cp = compiled[k];
+			const cp = compiled[k]!;
 			if (cp.nInstances === 0) continue;
-			const lut = this.luts[k];
+			const lut = this.luts[k]!;
 			const cells = cp.cells;
 			const pow = cp.pow;
 			const L = cp.L;
@@ -54,11 +54,11 @@ export class UniversalValue {
 				const base = inst * L;
 				let idx = 0;
 				for (let j = 0; j < L; j++) {
-					let e = board[cells[base + j]];
+					let e = board[cells[base + j]!] ?? 0;
 					if (e > maxExp) e = maxExp;
-					idx += e * pow[j];
+					idx += e * pow[j]!;
 				}
-				s += lut[idx];
+				s += lut[idx]!;
 			}
 			total += s / cp.nInstances;
 		}
@@ -73,5 +73,5 @@ export function tableSize(p: Pattern): number {
 
 /** Scatter sparse `(index, value)` pairs into a dense table: `lut[index[i]] = value[i]`. */
 export function scatterInto(lut: Float32Array, indices: Uint32Array, values: Float32Array): void {
-	for (let i = 0; i < indices.length; i++) lut[indices[i]] = values[i];
+	for (let i = 0; i < indices.length; i++) lut[indices[i]!] = values[i]!;
 }

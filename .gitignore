@@ -10,3 +10,5 @@ models/
 runs/
 scratch_logs/
 .venv
+node_modules/
+plugin/dist/
