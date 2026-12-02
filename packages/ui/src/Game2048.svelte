@@ -12,6 +12,7 @@
 	} from '@2048/core';
 	import Board from './Board.svelte';
 	import Controls from './Controls.svelte';
+	import { createAutoplaySync } from './autoplay';
 
 	let {
 		depth = 2,
@@ -115,12 +116,9 @@
 		}
 	});
 
+	const syncAutoplay = createAutoplaySync();
 	$effect(() => {
-		if (autoplay && !snap.auto && snap.aiReady && snap.status === 'playing') {
-			controller.toggleAuto();
-		} else if (!autoplay && snap.auto) {
-			controller.stopAuto();
-		}
+		syncAutoplay(controller, autoplay);
 	});
 
 	export function newGame(): void {
