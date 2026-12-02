@@ -129,10 +129,10 @@
 	}
 	.t2048-ai-error {
 		font-size: 0.75rem;
-		color: hsl(var(--muted-foreground, 240 3.8% 46.1%));
+		color: var(--t2048-muted-fg, var(--muted-foreground, GrayText));
 		padding: 0.35rem 0.5rem;
 		border-radius: calc(var(--radius, 0.5rem) - 2px);
-		border: 1px solid hsl(var(--border, 240 5.9% 90%));
+		border: 1px solid var(--t2048-border, var(--border, GrayText));
 	}
 	.t2048-progress-wrap {
 		display: flex;
@@ -143,18 +143,18 @@
 		display: flex;
 		justify-content: space-between;
 		font-size: 0.75rem;
-		color: hsl(var(--muted-foreground, 240 3.8% 46.1%));
+		color: var(--t2048-muted-fg, var(--muted-foreground, GrayText));
 	}
 	.t2048-progress-track {
 		height: 0.45rem;
 		width: 100%;
 		border-radius: 9999px;
-		background: hsl(var(--muted, 240 4.8% 95.9%));
+		background: var(--t2048-muted, var(--muted, #f4f4f5));
 		overflow: hidden;
 	}
 	.t2048-progress-fill {
 		height: 100%;
-		background: hsl(var(--primary, 240 5.9% 10%));
+		background: var(--t2048-primary, var(--primary, CanvasText));
 		transition: width 150ms ease;
 	}
 	.t2048-btn-grid {
@@ -174,11 +174,11 @@
 	}
 	.t2048-muted-label {
 		font-size: 0.75rem;
-		color: hsl(var(--muted-foreground, 240 3.8% 46.1%));
+		color: var(--t2048-muted-fg, var(--muted-foreground, GrayText));
 	}
 	.t2048-hint-text {
 		font-size: 11px;
-		color: hsl(var(--muted-foreground, 240 3.8% 46.1%));
+		color: var(--t2048-muted-fg, var(--muted-foreground, GrayText));
 	}
 	.t2048-tabular {
 		font-variant-numeric: tabular-nums;
@@ -206,24 +206,24 @@
 		cursor: not-allowed;
 	}
 	.t2048-btn-primary {
-		background: hsl(var(--primary, 240 5.9% 10%));
-		color: hsl(var(--primary-foreground, 0 0% 98%));
+		background: var(--t2048-primary, var(--primary, CanvasText));
+		color: var(--t2048-primary-fg, var(--primary-foreground, Canvas));
 	}
 	.t2048-btn-secondary {
-		background: hsl(var(--secondary, 240 4.8% 95.9%));
-		color: hsl(var(--secondary-foreground, 240 5.9% 10%));
+		background: var(--t2048-secondary, var(--secondary, #f4f4f5));
+		color: var(--t2048-secondary-fg, var(--secondary-foreground, CanvasText));
 	}
 	.t2048-btn-outline {
 		background: transparent;
-		color: hsl(var(--foreground, 240 10% 3.9%));
-		border-color: hsl(var(--border, 240 5.9% 90%));
+		color: var(--t2048-fg, var(--foreground, CanvasText));
+		border-color: var(--t2048-border, var(--border, GrayText));
 	}
 	.t2048-btn:not(:disabled):hover {
 		opacity: 0.9;
 	}
 	.t2048-slider {
 		width: 100%;
-		accent-color: hsl(var(--primary, 240 5.9% 10%));
+		accent-color: var(--t2048-primary, var(--primary, CanvasText));
 		cursor: pointer;
 	}
 </style>

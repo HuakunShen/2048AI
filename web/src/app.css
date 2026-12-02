@@ -97,4 +97,18 @@
 		background-color: hsl(var(--background));
 		color: hsl(var(--foreground));
 	}
+	:root {
+		--t2048-fg: var(--color-foreground);
+		--t2048-muted: var(--color-muted);
+		--t2048-muted-fg: var(--color-muted-foreground);
+		--t2048-primary: var(--color-primary);
+		--t2048-primary-fg: var(--color-primary-foreground);
+		--t2048-secondary: var(--color-secondary);
+		--t2048-secondary-fg: var(--color-secondary-foreground);
+		--t2048-border: var(--color-border);
+		--t2048-card: var(--color-card);
+		--t2048-card-fg: var(--color-card-foreground);
+		--t2048-destructive: var(--color-destructive);
+		--t2048-destructive-fg: var(--color-destructive-foreground);
+	}
 }

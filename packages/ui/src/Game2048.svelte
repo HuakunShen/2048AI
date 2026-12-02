@@ -19,7 +19,9 @@
 		autoplay = false,
 		showScores = false,
 		constrainHeight = false,
-		storage = undefined
+		storage = undefined,
+		ai = undefined,
+		modelUrl = undefined
 	}: {
 		depth?: number;
 		speed?: number;
@@ -27,6 +29,8 @@
 		showScores?: boolean;
 		constrainHeight?: boolean;
 		storage?: GameStorage;
+		ai?: AiAPI;
+		modelUrl?: string;
 	} = $props();
 
 	// svelte-ignore state_referenced_locally
@@ -103,6 +107,12 @@
 
 	$effect(() => {
 		controller.setSpeedMs(speed);
+	});
+
+	$effect(() => {
+		if (ai && modelUrl) {
+			void controller.initAi(ai, modelUrl);
+		}
 	});
 
 	$effect(() => {
@@ -267,7 +277,7 @@
 		gap: 0.9rem;
 		width: 100%;
 		font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
-		color: hsl(var(--foreground, 240 10% 3.9%));
+		color: var(--t2048-fg, var(--foreground, CanvasText));
 	}
 	.t2048-root-fit {
 		flex: 1 1 0;
@@ -280,7 +290,7 @@
 	}
 	.t2048-score-card {
 		border-radius: calc(var(--radius, 0.5rem) - 2px);
-		background: hsl(var(--muted, 240 4.8% 95.9%));
+		background: var(--t2048-muted, var(--muted, #f4f4f5));
 		padding: 0.5rem 0.75rem;
 	}
 	.t2048-score-label {
@@ -288,7 +298,7 @@
 		font-weight: 500;
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
-		color: hsl(var(--muted-foreground, 240 3.8% 46.1%));
+		color: var(--t2048-muted-fg, var(--muted-foreground, GrayText));
 	}
 	.t2048-score-val {
 		font-size: 1.25rem;
@@ -302,7 +312,7 @@
 	}
 	.t2048-shapes-label {
 		font-size: 0.75rem;
-		color: hsl(var(--muted-foreground, 240 3.8% 46.1%));
+		color: var(--t2048-muted-fg, var(--muted-foreground, GrayText));
 	}
 	.t2048-shape-row {
 		display: flex;
@@ -315,15 +325,15 @@
 		font-size: 0.75rem;
 		font-weight: 500;
 		border-radius: calc(var(--radius, 0.5rem) - 2px);
-		border: 1px solid hsl(var(--border, 240 5.9% 90%));
+		border: 1px solid var(--t2048-border, var(--border, GrayText));
 		background: transparent;
-		color: hsl(var(--foreground, 240 10% 3.9%));
+		color: var(--t2048-fg, var(--foreground, CanvasText));
 		cursor: pointer;
 		font-family: inherit;
 	}
 	.t2048-shape-active {
-		background: hsl(var(--primary, 240 5.9% 10%));
-		color: hsl(var(--primary-foreground, 0 0% 98%));
+		background: var(--t2048-primary, var(--primary, CanvasText));
+		color: var(--t2048-primary-fg, var(--primary-foreground, Canvas));
 		border-color: transparent;
 	}
 	.t2048-board-wrap {
@@ -340,7 +350,7 @@
 		align-items: center;
 		justify-content: space-between;
 		font-size: 0.75rem;
-		color: hsl(var(--muted-foreground, 240 3.8% 46.1%));
+		color: var(--t2048-muted-fg, var(--muted-foreground, GrayText));
 	}
 	.t2048-tabular {
 		font-variant-numeric: tabular-nums;
@@ -352,18 +362,18 @@
 		border-radius: 9999px;
 		font-size: 0.75rem;
 		font-weight: 600;
-		background: hsl(var(--secondary, 240 4.8% 95.9%));
-		color: hsl(var(--secondary-foreground, 240 5.9% 10%));
+		background: var(--t2048-secondary, var(--secondary, #f4f4f5));
+		color: var(--t2048-secondary-fg, var(--secondary-foreground, CanvasText));
 	}
 	.t2048-badge-over {
-		background: hsl(var(--destructive, 0 84.2% 60.2%));
-		color: hsl(var(--destructive-foreground, 0 0% 98%));
+		background: var(--t2048-destructive, var(--destructive, #dc2626));
+		color: var(--t2048-destructive-fg, var(--destructive-foreground, #ffffff));
 	}
 	.t2048-gameover {
 		border-radius: var(--radius, 0.5rem);
-		border: 1px solid hsl(var(--border, 240 5.9% 90%));
-		background: hsl(var(--card, 0 0% 100%));
-		color: hsl(var(--card-foreground, 240 10% 3.9%));
+		border: 1px solid var(--t2048-border, var(--border, GrayText));
+		background: var(--t2048-card, var(--card, Canvas));
+		color: var(--t2048-card-fg, var(--card-foreground, CanvasText));
 		padding: 1rem;
 		text-align: center;
 	}
@@ -373,7 +383,7 @@
 	}
 	.t2048-gameover-sub {
 		font-size: 0.875rem;
-		color: hsl(var(--muted-foreground, 240 3.8% 46.1%));
+		color: var(--t2048-muted-fg, var(--muted-foreground, GrayText));
 		margin: 0.25rem 0 0;
 	}
 	.t2048-gameover-btn {
@@ -382,8 +392,8 @@
 		padding: 0 1rem;
 		border-radius: calc(var(--radius, 0.5rem) - 2px);
 		border: none;
-		background: hsl(var(--primary, 240 5.9% 10%));
-		color: hsl(var(--primary-foreground, 0 0% 98%));
+		background: var(--t2048-primary, var(--primary, CanvasText));
+		color: var(--t2048-primary-fg, var(--primary-foreground, Canvas));
 		font-size: 0.875rem;
 		font-weight: 500;
 		cursor: pointer;

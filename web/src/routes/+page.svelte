@@ -12,6 +12,8 @@
 
 	interface Game2048Element extends HTMLElement {
 		storage: GameStorage;
+		ai: AiAPI;
+		modelUrl: string;
 		setAi(ai: AiAPI, modelUrl: string): Promise<void>;
 		setOnWin(fn: (() => void) | null): void;
 	}
@@ -24,11 +26,21 @@
 		await customElements.whenDefined('game-2048');
 		if (!gameEl) return;
 		gameEl.storage = createBrowserStorage('2048ai:web:');
-		gameEl.setOnWin(() =>
-			toast.success('Reached 2048! 🎉', { description: 'Keep going — the AI can hit 4096+.' })
-		);
+		const ai = createAi();
 		const modelUrl = new URL('model/parts.json', document.baseURI).href;
-		void gameEl.setAi(createAi(), modelUrl);
+		gameEl.ai = ai;
+		gameEl.modelUrl = modelUrl;
+		for (let i = 0; i < 10 && typeof gameEl.setOnWin !== 'function'; i++) {
+			await Promise.resolve();
+		}
+		if (typeof gameEl.setOnWin === 'function') {
+			gameEl.setOnWin(() =>
+				toast.success('Reached 2048! 🎉', { description: 'Keep going — the AI can hit 4096+.' })
+			);
+		}
+		if (typeof gameEl.setAi === 'function') {
+			void gameEl.setAi(ai, modelUrl);
+		}
 	});
 
 	function onScore(e: Event) {

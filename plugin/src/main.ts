@@ -10,6 +10,8 @@ interface Game2048Element extends HTMLElement {
 	showScores: boolean;
 	constrainHeight: boolean;
 	storage: GameStorage;
+	ai: AiAPI;
+	modelUrl: string;
 	depth: number;
 	speed: number;
 	autoplay: boolean;
@@ -23,6 +25,19 @@ interface Game2048Element extends HTMLElement {
 declare global {
 	interface Window {
 		__game2048?: Game2048Element;
+	}
+}
+
+async function attachAi(el: Game2048Element, ai: AiAPI, modelUrl: string): Promise<void> {
+	// Svelte 5 custom elements mount asynchronously on connectedCallback (await Promise.resolve()).
+	// Set reactive props immediately and also wait for exported methods if needed.
+	el.ai = ai;
+	el.modelUrl = modelUrl;
+	for (let i = 0; i < 10 && typeof el.setAi !== 'function'; i++) {
+		await Promise.resolve();
+	}
+	if (typeof el.setAi === 'function') {
+		await el.setAi(ai, modelUrl);
 	}
 }
 
@@ -42,7 +57,7 @@ async function mount() {
 	const worker = new AiWorker();
 	const ai = wrap<AiAPI>(workerTransport(worker));
 	const modelUrl = new URL('./model.pack', window.location.href).href;
-	void el.setAi(ai, modelUrl);
+	void attachAi(el, ai, modelUrl);
 }
 
 void mount();
